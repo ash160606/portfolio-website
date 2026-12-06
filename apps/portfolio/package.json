@@ -1,0 +1,37 @@
+{
+  "name": "@portfolio/app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "e2e": "PLAYWRIGHT_BROWSERS_PATH=.playwright playwright test",
+    "e2e:install": "PLAYWRIGHT_BROWSERS_PATH=.playwright playwright install chromium"
+  },
+  "dependencies": {
+    "@portfolio/content": "workspace:*",
+    "@portfolio/tokens": "workspace:*",
+    "@portfolio/ui": "workspace:*",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@portfolio/config": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.187.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
