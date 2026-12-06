@@ -14,8 +14,8 @@ const Scene = dynamic(() => import("./scene"), { ssr: false });
 // The climb (2D pipe + leaves) only loads when the timeline first opens.
 const TimelineOverlay = dynamic(() => import("../timeline/timeline-overlay"), { ssr: false });
 
-/** How long the dome takes to sink or rise when the timeline opens or closes. Matches duration-slow. */
-const DOME_MOVE_MS = 600;
+/** The stage's box in viewport px, captured when the climb opens. */
+type Frame = { top: number; left: number; width: number; height: number };
 
 export type OrbitCopy = { hint: string; back: string; earth: string };
 
@@ -37,8 +37,7 @@ export function OrbitClient({
 }) {
   const [focus, setFocus] = useState<Focus>(null);
   const [climbing, setClimbing] = useState(false);
-  const [domeMoving, setDomeMoving] = useState(false);
-  const dome = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<Frame | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const stage = useRef<HTMLDivElement>(null);
   const inView = useInView(stage);
@@ -49,21 +48,29 @@ export function OrbitClient({
     setFocus((current) => (sameFocus(current, next) ? current : next));
   }, []);
 
-  // Sink or raise the dome. Written straight to the DOM: it changes on every scroll frame.
-  const shiftDome = useCallback((px: number) => {
-    dome.current?.style.setProperty("transform", `translateY(${px}px)`);
+  // Pin the canvas to the stage's current box, so its size (and the camera pose) never changes.
+  const measureFrame = useCallback(() => {
+    const node = stage.current;
+    if (!node) return;
+    const { top, left, width, height } = node.getBoundingClientRect();
+    setFrame({ top, left, width, height });
   }, []);
 
   const setTimelineOpen = useCallback(
     (open: boolean) => {
+      if (open) measureFrame();
       setClimbing(open);
-      if (!open) shiftDome(0);
-      // Ease the dome only for the open/close move, not while scrolling.
-      setDomeMoving(!reducedMotion);
-      window.setTimeout(() => setDomeMoving(false), DOME_MOVE_MS);
     },
-    [reducedMotion, shiftDome],
+    [measureFrame],
   );
+
+  useEffect(() => {
+    if (!climbing) return;
+    window.addEventListener("resize", measureFrame);
+    return () => window.removeEventListener("resize", measureFrame);
+  }, [climbing, measureFrame]);
+
+  const pinned = climbing && frame !== null;
 
   useEffect(() => {
     // While climbing, Escape belongs to the dialog (it closes the timeline, not the dome shot).
@@ -88,18 +95,17 @@ export function OrbitClient({
           : "";
 
   return (
-    // The outer box keeps the section's height while the stage goes fullscreen for the climb.
-    <div ref={stage} className="relative aspect-[4/5] w-full sm:aspect-[16/10]">
-      <div
-        className={
-          climbing
-            ? "fixed inset-0 z-40 overflow-hidden bg-bg"
-            : "absolute inset-0 overflow-hidden rounded-card"
-        }
-      >
+    // The outer box keeps the section's height while the stage covers the screen for the climb.
+    <div ref={stage} className="relative aspect-[2/3] w-full sm:aspect-video">
+      <div className={climbing ? "fixed inset-0 z-40 bg-bg" : "absolute inset-0"}>
+        {/* While climbing, the dome stays in the exact box it had on the page: Earth does not move. */}
         <div
-          ref={dome}
-          className={`absolute inset-0 ${domeMoving ? "transition-transform duration-slow ease-out" : ""}`}
+          className={
+            pinned
+              ? "fixed overflow-hidden rounded-card"
+              : "absolute inset-0 overflow-hidden rounded-card"
+          }
+          style={pinned ? frame : undefined}
         >
           {/* Same box as the canvas, so nothing shifts when three.js arrives. The canvas paints over it. */}
           {assets.fallback && (
@@ -164,7 +170,7 @@ export function OrbitClient({
             )}
 
             {focus === null && (
-              <p className="pointer-events-none absolute bottom-6 left-1/2 w-max max-w-[90%] -translate-x-1/2 text-center text-sm text-muted">
+              <p className="pointer-events-none absolute bottom-6 left-1/2 w-max max-w-[90%] -translate-x-1/2 text-center text-sm text-text">
                 {copy.hint}
               </p>
             )}
@@ -185,7 +191,7 @@ export function OrbitClient({
               entries={timeline.entries}
               copy={timeline.copy}
               reducedMotion={reducedMotion}
-              onShift={shiftDome}
+              domeBox={frame}
             />
           )}
         </Dialog.Root>

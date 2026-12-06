@@ -27,7 +27,7 @@ export function ToolsOrbit() {
     <section
       id="tools"
       aria-labelledby="tools-title"
-      className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-16 md:px-8"
+      className="mx-auto flex w-full max-w-[96rem] flex-col gap-6 px-4 py-16 md:px-8"
     >
       <h2 id="tools-title" className="font-display text-2xl md:text-3xl">
         {copy.title}

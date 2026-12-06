@@ -65,6 +65,17 @@ export const Site = z.object({
       /** Expands an entry's detail. */
       more: z.string(),
       kinds: z.object({ work: z.string(), education: z.string(), project: z.string() }),
+      /** The optional mini game inside the timeline. */
+      game: z.object({
+        /** Label of the on/off toggle. */
+        toggle: z.string(),
+        /** Keyboard help, shown while playing on larger screens. */
+        hint: z.string(),
+        /** Accessible names of the mobile control buttons. */
+        left: z.string(),
+        right: z.string(),
+        jump: z.string(),
+      }),
     }),
   }),
 });

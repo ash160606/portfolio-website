@@ -72,7 +72,7 @@ const layerClass = "absolute inset-0 size-full object-cover [object-position:var
  *   1. background photo (LCP, high priority)
  *   2. the name (white, typed out on first view)
  *   3. foreground cutout, so the silhouette stands in front of the name
- *   4. merge fade into the page colour
+ * The bottom edge meets the page flat: no fade, no blur.
  * The section's own surface colour shows while the images are missing.
  */
 export function Hero() {
@@ -93,11 +93,6 @@ export function Hero() {
       />
 
       <LayerPicture layer={assets.hero.fg} className={`pointer-events-none ${layerClass}`} />
-
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/5 bg-linear-to-b from-transparent to-bg"
-      />
     </section>
   );
 }

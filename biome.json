@@ -7,7 +7,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/.next", "!**/storybook-static", "!**/bun.lock"]
+    "includes": [
+      "**",
+      "!**/.next",
+      "!**/storybook-static",
+      "!**/bun.lock",
+      "!**/.claude",
+      "!apps/portfolio/public/bear-sprites"
+    ]
   },
   "css": {
     "parser": {

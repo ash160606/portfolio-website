@@ -1,6 +1,5 @@
 "use client";
 
-import { assets } from "../assets";
 import { ErrorView } from "../sections/error-view";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -11,7 +10,7 @@ export default function GlobalError() {
     <html lang="en" className={fontVariables}>
       <body className="min-h-dvh bg-bg font-ui text-base text-text">
         <main id="main">
-          <ErrorView sprite={assets.errorSprite} />
+          <ErrorView />
         </main>
       </body>
     </html>

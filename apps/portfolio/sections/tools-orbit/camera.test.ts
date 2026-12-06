@@ -99,6 +99,13 @@ describe("overviewPose", () => {
     }
   });
 
+  it("keeps every sphere inside the frame with the default margin, at any aspect", () => {
+    for (const aspect of [16 / 9, 2.4, 1, 2 / 3, 0.46]) {
+      const pose = overviewPose(system, 40, aspect);
+      for (const s of system) expect(inFrame(pose, s, 40, aspect)).toBe(true);
+    }
+  });
+
   it("backs off further on a portrait view", () => {
     expect(length(overviewPose(system, 40, 0.8).position)).toBeGreaterThan(
       length(overviewPose(system, 40, 16 / 9).position),

@@ -33,7 +33,7 @@ export const site: z.input<typeof Site> = {
     social: { label: "Contact and profiles" },
     tools: {
       title: "My Tools",
-      hint: "Click a moon to see the tools in it.",
+      hint: "Click to explore oMo",
       back: "Back to orbit",
       earth: "Earth: my journey",
     },
@@ -43,6 +43,13 @@ export const site: z.input<typeof Site> = {
       close: "Back to Earth",
       more: "More",
       kinds: { work: "Work", education: "Education", project: "Project" },
+      game: {
+        toggle: "Game mode",
+        hint: "A / D to move, W to jump",
+        left: "Move left",
+        right: "Move right",
+        jump: "Jump",
+      },
     },
   },
 };

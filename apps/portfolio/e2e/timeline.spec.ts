@@ -27,9 +27,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await expect(dialog.getByRole("listitem")).toHaveCount(10);
     });
 
-    test("scrolling climbs to the newest entry", async ({ page }) => {
+    test("scrolling up climbs to the newest entry", async ({ page }) => {
       const { dialog } = await openTimeline(page);
-      await dialog.locator(".overflow-y-auto").evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      await dialog.locator(".overflow-y-auto").evaluate((el) => el.scrollTo(0, 0));
       await expect(dialog.getByRole("article", { name: "Software Developer" })).toBeInViewport();
     });
 
@@ -50,3 +50,30 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     });
   });
 }
+
+test.describe("timeline game mode", () => {
+  test("toggles on, moves with D, passes axe, and toggles off", async ({ page }) => {
+    const { dialog } = await openTimeline(page);
+    const toggle = dialog.getByRole("switch", { name: "Game mode" });
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+
+    const bear = dialog.locator("[data-bear]");
+    await expect(bear).toBeVisible();
+    const before = await bear.evaluate((el) => (el as HTMLElement).style.transform);
+    await page.keyboard.down("KeyD");
+    await page.waitForTimeout(400);
+    await page.keyboard.up("KeyD");
+    expect(await bear.evaluate((el) => (el as HTMLElement).style.transform)).not.toBe(before);
+
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(results.violations).toEqual([]);
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await expect(bear).toHaveCount(0, { timeout: 5000 });
+  });
+});

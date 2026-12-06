@@ -44,7 +44,4 @@ export const assets = {
     // static or variable TTF here). Used for the 3D text ring, which cannot use the web font.
     ringFont: "/fonts/bitcount-grid-double.ttf",
   },
-  // TODO(aadit): pixel-art sprite for the error and not-found page. Any square size, PNG or WebP.
-  // It is drawn at 96×96 with pixelated scaling; until it exists the slot stays empty.
-  errorSprite: "/sprites/error.png",
 } as const;

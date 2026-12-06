@@ -3,7 +3,7 @@
 import { formatRange, type TimelineEntry } from "@portfolio/content";
 import { Collapsible } from "@portfolio/ui/collapsible";
 import { Tile } from "@portfolio/ui/tile";
-import type { CSSProperties } from "react";
+import type { CSSProperties, Ref } from "react";
 
 export type LeafCopy = { more: string; kinds: Record<TimelineEntry["kind"], string> };
 
@@ -13,6 +13,7 @@ export type LeafCopy = { more: string; kinds: Record<TimelineEntry["kind"], stri
  * the fade and scale are CSS transitions (off under reduced motion).
  */
 export function Leaf({
+  ref,
   entry,
   side,
   style,
@@ -21,6 +22,8 @@ export function Leaf({
   copy,
   onFocus,
 }: {
+  /** The list item, measured by the game for each tile's top edge. */
+  ref?: Ref<HTMLLIElement>;
   entry: TimelineEntry;
   side: "left" | "right";
   style: CSSProperties;
@@ -31,7 +34,7 @@ export function Leaf({
   onFocus: () => void;
 }) {
   return (
-    <li className="absolute -translate-y-1/2" style={style} onFocusCapture={onFocus}>
+    <li ref={ref} className="absolute -translate-y-1/2" style={style} onFocusCapture={onFocus}>
       <span
         aria-hidden
         className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-accent"

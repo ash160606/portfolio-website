@@ -75,7 +75,7 @@ export function overviewPose(
   fovDeg: number,
   aspect: number,
   elevationDeg = 18,
-  margin = 0.92,
+  margin = 0.98,
 ): Pose {
   const e = toRad(elevationDeg);
   const tanV = Math.tan(toRad(fovDeg) / 2) * margin;

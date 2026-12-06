@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { climbLayout, scrollToCenter, viewBottom } from "./layout";
+import { climbLayout, leafBox, scrollToCenter, scrollToPlatform, viewBottom } from "./layout";
 
 describe("climbLayout", () => {
   it("centres the branch on desktop and moves it left on mobile", () => {
@@ -34,11 +34,16 @@ describe("climbLayout", () => {
 
   it("roots the base on the dome: at its top when centred, lower toward its edge", () => {
     const h = 800;
-    const centred = climbLayout(10, 1280, h, { top: 0.5, halfWidth: 0.4 });
-    expect(centred.baseScreenY).toBeCloseTo(h * 0.5 + centred.pipeWidth * 0.25);
-    const side = climbLayout(10, 375, h, { top: 0.7, halfWidth: 0.9 });
-    expect(side.baseScreenY).toBeGreaterThan(h * 0.7);
-    expect(side.baseScreenY).toBeLessThanOrEqual(h);
+    const centred = climbLayout(10, 1280, h, {
+      centerX: 640,
+      horizon: 700,
+      top: 400,
+      halfWidth: 500,
+    });
+    expect(centred.baseScreenY).toBeCloseTo(400 + centred.pipeWidth * 0.25);
+    const side = climbLayout(10, 375, h, { centerX: 187, horizon: 700, top: 560, halfWidth: 170 });
+    expect(side.baseScreenY).toBeGreaterThan(560);
+    expect(side.baseScreenY).toBeLessThanOrEqual(700 + side.pipeWidth);
   });
 
   it("scrollToCenter puts a world y in the middle, clamped to the range", () => {
@@ -49,5 +54,24 @@ describe("climbLayout", () => {
     expect(viewBottom(l, h, top) + h / 2).toBeCloseTo(y);
     expect(scrollToCenter(l, h, -1000)).toBe(0);
     expect(scrollToCenter(l, h, 1e9)).toBe(l.scrollDistance);
+  });
+
+  it("leafBox puts tiles beside the stalk on their side, and always right on mobile", () => {
+    const desktop = climbLayout(10, 1280, 800);
+    const right = leafBox(desktop, { x: 0, side: "right" });
+    const left = leafBox(desktop, { x: 0, side: "left" });
+    expect(right.left).toBeGreaterThan(desktop.centerX);
+    expect(left.right).toBeLessThan(desktop.centerX);
+    expect(right.right - right.left).toBeCloseTo(desktop.leafWidth);
+    expect(leafBox(climbLayout(10, 375, 812), { x: 0, side: "left" }).side).toBe("right");
+  });
+
+  it("scrollToPlatform puts a world y at the requested height, clamped", () => {
+    const h = 800;
+    const l = climbLayout(10, 1280, h);
+    const y = l.trunk + 4 * l.bend;
+    const top = scrollToPlatform(l, h, y, 0.65);
+    expect(h - (y - viewBottom(l, h, top))).toBeCloseTo(0.65 * h);
+    expect(scrollToPlatform(l, h, -1000)).toBe(0);
   });
 });

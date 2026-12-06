@@ -2,7 +2,7 @@
 
 import { useTexture } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
-import { type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useMemo } from "react";
 import { MeshStandardMaterial, SRGBColorSpace } from "three";
 import { AssetBoundary } from "./error-boundary";
 
@@ -55,11 +55,8 @@ export function Body({
   onSelect: () => void;
   children: ReactNode;
 }) {
-  const [hovered, setHovered] = useState(false);
-
   const setCursor = (event: ThreeEvent<PointerEvent>, value: boolean) => {
     event.stopPropagation();
-    setHovered(value);
     document.body.style.cursor = value ? "pointer" : "";
   };
 
@@ -72,7 +69,6 @@ export function Body({
       }}
       onPointerOver={(event) => setCursor(event, true)}
       onPointerOut={(event) => setCursor(event, false)}
-      scale={hovered ? 1.04 : 1}
     >
       <sphereGeometry args={[radius, 64, 64]} />
       {children}

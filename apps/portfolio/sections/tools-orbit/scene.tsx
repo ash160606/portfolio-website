@@ -117,7 +117,7 @@ function System({ assets, groups, focus, onSelect, reducedMotion }: SceneProps) 
     () => ({
       earth: readToken("--pf-color-accent-soft"),
       moon: readToken("--pf-color-surface"),
-      ring: readToken("--pf-color-text"),
+      ring: readToken("--pf-color-primary-deep"),
     }),
     [],
   );

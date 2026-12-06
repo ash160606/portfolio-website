@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { bootTask, expectTask, isBooted, markLifted, track } from "../../lib/boot";
 import { useBootSnapshot, usePrefersReducedMotion } from "../../lib/client-hooks";
+import { BearSprite } from "../bear";
 
 /** Gives up waiting after this long, so a stalled asset never locks the page. */
 const TIMEOUT_MS = 20_000;
@@ -12,6 +13,8 @@ const MESSAGE_MS = 1800;
 const HOLD_MS = 250;
 /** Matches duration-slow. */
 const FADE_MS = 600;
+/** The bear swaps dance every 2.4 s: 3 twirls (800 ms) or 4 rope skips (600 ms), so it swaps on a loop boundary. */
+const DANCE_MS = 2400;
 
 export type ColdStartProps = {
   copy: { label: string; messages: string[] };
@@ -49,6 +52,7 @@ export function ColdStart(props: ColdStartProps) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [message, setMessage] = useState(0);
   const [timedOut, setTimedOut] = useState(false);
+  const [dance, setDance] = useState<"twirl" | "rope">("twirl");
 
   // Register once, on the first client mount. Props are fixed for the page's life.
   // biome-ignore lint/correctness/useExhaustiveDependencies: registration must happen exactly once.
@@ -104,6 +108,15 @@ export function ColdStart(props: ColdStartProps) {
     return () => window.clearInterval(timer);
   }, [phase, copy.messages.length]);
 
+  useEffect(() => {
+    if (phase !== "loading") return;
+    const timer = window.setInterval(
+      () => setDance((d) => (d === "twirl" ? "rope" : "twirl")),
+      DANCE_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, [phase]);
+
   if (phase === "gone") return null;
 
   const percent = progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100);
@@ -121,6 +134,7 @@ export function ColdStart(props: ColdStartProps) {
         // biome-ignore lint/security/noDangerouslySetInnerHtml: a static style rule; React does not render <noscript> children on the client.
         dangerouslySetInnerHTML={{ __html: "<style>[data-cold-start]{display:none}</style>" }}
       />
+      <BearSprite animation={dance} scale={3} />
       <p role="status" aria-live="polite" className="min-h-[1.5em] text-center text-lg md:text-xl">
         {copy.messages[message]}
       </p>
