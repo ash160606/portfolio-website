@@ -1,0 +1,85 @@
+/*
+ * Tailwind v4 theme. Each Tailwind name points at a raw --pf- value in
+ * tokens.css. `inline` makes the generated utilities (bg-primary,
+ * rounded-button, font-display, text-xl, duration-base, ease-out) reference
+ * the variable rather than copying its value.
+ *
+ * The default palette, radii, and fonts are cleared so that only semantic
+ * tokens exist as utilities: `bg-olive-700` or `bg-red-500` will not compile.
+ * Tailwind's default 4px spacing scale is kept on purpose.
+ */
+@import "./tokens.css";
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--pf-color-bg);
+  --color-surface: var(--pf-color-surface);
+  --color-surface-raised: var(--pf-color-surface-raised);
+  --color-text: var(--pf-color-text);
+  --color-muted: var(--pf-color-text-muted); /* text-muted */
+  --color-primary: var(--pf-color-primary);
+  --color-primary-hover: var(--pf-color-primary-hover);
+  --color-primary-active: var(--pf-color-primary-active);
+  --color-primary-deep: var(--pf-color-primary-deep);
+  --color-accent: var(--pf-color-accent);
+  --color-accent-soft: var(--pf-color-accent-soft);
+  --color-accent-text: var(--pf-color-accent-text);
+  --color-on-image: var(--pf-color-on-image);
+
+  --radius-*: initial;
+  --radius-sm: var(--pf-radius-sm);
+  --radius-button: var(--pf-radius-button);
+  --radius-card: var(--pf-radius-card);
+  --radius-full: var(--pf-radius-full);
+
+  --font-*: initial;
+  --font-display: var(--pf-font-display);
+  --font-ui: var(--pf-font-ui);
+  --font-prose: var(--pf-font-prose);
+  --default-font-family: var(--pf-font-ui);
+
+  --text-*: initial;
+  --text-xs: var(--pf-text-xs);
+  --text-xs--line-height: 1.5;
+  --text-sm: var(--pf-text-sm);
+  --text-sm--line-height: 1.5;
+  --text-base: var(--pf-text-base);
+  --text-base--line-height: 1.6;
+  --text-md: var(--pf-text-md);
+  --text-md--line-height: 1.6;
+  --text-lg: var(--pf-text-lg);
+  --text-lg--line-height: 1.35;
+  --text-xl: var(--pf-text-xl);
+  --text-xl--line-height: 1.25;
+  --text-2xl: var(--pf-text-2xl);
+  --text-2xl--line-height: 1.15;
+  --text-3xl: var(--pf-text-3xl);
+  --text-3xl--line-height: 1.05;
+  --text-hero: var(--pf-text-hero);
+  --text-hero--line-height: 1;
+
+  --shadow-emboss: var(--pf-shadow-emboss);
+  --shadow-emboss-soft: var(--pf-shadow-emboss-soft);
+  --shadow-emboss-pressed: var(--pf-shadow-emboss-pressed);
+
+  --ease-*: initial;
+  --ease-out: var(--pf-ease-out);
+}
+
+/* Tailwind has no theme namespace for durations, so these are explicit utilities. */
+@utility duration-fast {
+  --tw-duration: var(--pf-duration-fast);
+  transition-duration: var(--pf-duration-fast);
+}
+
+@utility duration-base {
+  --tw-duration: var(--pf-duration-base);
+  transition-duration: var(--pf-duration-base);
+}
+
+@utility duration-slow {
+  --tw-duration: var(--pf-duration-slow);
+  transition-duration: var(--pf-duration-slow);
+}

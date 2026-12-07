@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@portfolio/tokens/theme.css";
+
+@source "../src";
+
+/* Storybook has no next/font; fall back to the named families in tokens.css. */
+html {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}

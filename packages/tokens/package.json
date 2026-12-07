@@ -1,0 +1,10 @@
+{
+  "name": "@portfolio/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design tokens: raw values as --pf-* CSS variables, plus the Tailwind v4 theme mapping.",
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./theme.css": "./src/theme.css"
+  }
+}

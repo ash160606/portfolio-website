@@ -1,0 +1,102 @@
+/* Bear sprites. Usage: <div class="bear bear--twirl" role="img" aria-label="Loading"></div>
+   Size: set --bear-scale to a whole number (default 3 = 144x144 px). */
+.bear {
+  --bear-scale: 3;
+  width: calc(48px * var(--bear-scale));
+  height: calc(48px * var(--bear-scale));
+  background: url("bear_sheet.png") no-repeat;
+  background-size: calc(384px * var(--bear-scale)) calc(288px * var(--bear-scale));
+  image-rendering: pixelated;
+}
+.bear--flip { transform: scaleX(-1); }
+.bear--idle-front { background-position: 0px calc(-240px * var(--bear-scale)); }
+.bear--idle-left { background-position: calc(-48px * var(--bear-scale)) calc(-240px * var(--bear-scale)); }
+.bear--idle-right { background-position: calc(-96px * var(--bear-scale)) calc(-240px * var(--bear-scale)); }
+
+.bear--run { background-position: 0px 0px; animation: bear-run 540ms step-end infinite; }
+@keyframes bear-run {
+  0.000% { background-position: 0px 0px; }
+  16.667% { background-position: calc(-48px * var(--bear-scale)) 0px; }
+  33.333% { background-position: calc(-96px * var(--bear-scale)) 0px; }
+  50.000% { background-position: calc(-144px * var(--bear-scale)) 0px; }
+  66.667% { background-position: calc(-192px * var(--bear-scale)) 0px; }
+  83.333% { background-position: calc(-240px * var(--bear-scale)) 0px; }
+  100% { background-position: 0px 0px; }
+}
+
+.bear--jump { background-position: 0px calc(-48px * var(--bear-scale)); animation: bear-jump 600ms step-end 1 both; }
+@keyframes bear-jump {
+  0.000% { background-position: 0px calc(-48px * var(--bear-scale)); }
+  20.000% { background-position: calc(-48px * var(--bear-scale)) calc(-48px * var(--bear-scale)); }
+  40.000% { background-position: calc(-96px * var(--bear-scale)) calc(-48px * var(--bear-scale)); }
+  60.000% { background-position: calc(-144px * var(--bear-scale)) calc(-48px * var(--bear-scale)); }
+  80.000% { background-position: calc(-192px * var(--bear-scale)) calc(-48px * var(--bear-scale)); }
+  100% { background-position: calc(-192px * var(--bear-scale)) calc(-48px * var(--bear-scale)); }
+}
+
+.bear--twirl { background-position: 0px calc(-96px * var(--bear-scale)); animation: bear-twirl 800ms step-end infinite; }
+@keyframes bear-twirl {
+  0.000% { background-position: 0px calc(-96px * var(--bear-scale)); }
+  12.500% { background-position: calc(-48px * var(--bear-scale)) calc(-96px * var(--bear-scale)); }
+  25.000% { background-position: calc(-96px * var(--bear-scale)) calc(-96px * var(--bear-scale)); }
+  37.500% { background-position: calc(-144px * var(--bear-scale)) calc(-96px * var(--bear-scale)); }
+  50.000% { background-position: calc(-192px * var(--bear-scale)) calc(-96px * var(--bear-scale)); }
+  62.500% { background-position: calc(-240px * var(--bear-scale)) calc(-96px * var(--bear-scale)); }
+  75.000% { background-position: calc(-288px * var(--bear-scale)) calc(-96px * var(--bear-scale)); }
+  87.500% { background-position: calc(-336px * var(--bear-scale)) calc(-96px * var(--bear-scale)); }
+  100% { background-position: 0px calc(-96px * var(--bear-scale)); }
+}
+
+.bear--rope { background-position: 0px calc(-144px * var(--bear-scale)); animation: bear-rope 600ms step-end infinite; }
+@keyframes bear-rope {
+  0.000% { background-position: 0px calc(-144px * var(--bear-scale)); }
+  16.667% { background-position: calc(-48px * var(--bear-scale)) calc(-144px * var(--bear-scale)); }
+  33.333% { background-position: calc(-96px * var(--bear-scale)) calc(-144px * var(--bear-scale)); }
+  50.000% { background-position: calc(-144px * var(--bear-scale)) calc(-144px * var(--bear-scale)); }
+  66.667% { background-position: calc(-192px * var(--bear-scale)) calc(-144px * var(--bear-scale)); }
+  83.333% { background-position: calc(-240px * var(--bear-scale)) calc(-144px * var(--bear-scale)); }
+  100% { background-position: 0px calc(-144px * var(--bear-scale)); }
+}
+
+.bear--hammer { background-position: 0px calc(-192px * var(--bear-scale)); animation: bear-hammer 880ms step-end infinite; }
+@keyframes bear-hammer {
+  0.000% { background-position: 0px calc(-192px * var(--bear-scale)); }
+  13.636% { background-position: calc(-48px * var(--bear-scale)) calc(-192px * var(--bear-scale)); }
+  27.273% { background-position: calc(-96px * var(--bear-scale)) calc(-192px * var(--bear-scale)); }
+  56.818% { background-position: calc(-144px * var(--bear-scale)) calc(-192px * var(--bear-scale)); }
+  62.500% { background-position: calc(-192px * var(--bear-scale)) calc(-192px * var(--bear-scale)); }
+  85.227% { background-position: calc(-240px * var(--bear-scale)) calc(-192px * var(--bear-scale)); }
+  100% { background-position: 0px calc(-192px * var(--bear-scale)); }
+}
+
+/* Held animation: second sheet, 64x64 frames. */
+.bear--held-right, .bear--held-left {
+  width: calc(64px * var(--bear-scale));
+  height: calc(64px * var(--bear-scale));
+  background-image: url("bear_held_sheet.png");
+  background-size: calc(384px * var(--bear-scale)) calc(128px * var(--bear-scale));
+}
+.bear--held-right { background-position: 0px 0px; animation: bear-held-right 480ms step-end infinite; }
+@keyframes bear-held-right {
+  0.000% { background-position: 0px 0px; }
+  16.667% { background-position: calc(-64px * var(--bear-scale)) 0px; }
+  33.333% { background-position: calc(-128px * var(--bear-scale)) 0px; }
+  50.000% { background-position: calc(-192px * var(--bear-scale)) 0px; }
+  66.667% { background-position: calc(-256px * var(--bear-scale)) 0px; }
+  83.333% { background-position: calc(-320px * var(--bear-scale)) 0px; }
+  100.000% { background-position: 0px 0px; }
+}
+.bear--held-left { background-position: 0px calc(-64px * var(--bear-scale)); animation: bear-held-left 480ms step-end infinite; }
+@keyframes bear-held-left {
+  0.000% { background-position: 0px calc(-64px * var(--bear-scale)); }
+  16.667% { background-position: calc(-64px * var(--bear-scale)) calc(-64px * var(--bear-scale)); }
+  33.333% { background-position: calc(-128px * var(--bear-scale)) calc(-64px * var(--bear-scale)); }
+  50.000% { background-position: calc(-192px * var(--bear-scale)) calc(-64px * var(--bear-scale)); }
+  66.667% { background-position: calc(-256px * var(--bear-scale)) calc(-64px * var(--bear-scale)); }
+  83.333% { background-position: calc(-320px * var(--bear-scale)) calc(-64px * var(--bear-scale)); }
+  100.000% { background-position: 0px calc(-64px * var(--bear-scale)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bear { animation: none !important; }
+}
