@@ -1,0 +1,14 @@
+# Always check text out with LF line endings (Biome rejects CRLF), on every OS.
+* text=auto eol=lf
+
+# Binary assets: never touch their bytes.
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.mp3 binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.ktx2 binary

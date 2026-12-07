@@ -13,7 +13,7 @@ import {
 import { climbLayout } from "./layout";
 
 const none: Input = { left: false, right: false, jump: false };
-const wide: Bounds = { left: -1e6, right: 1e6, bottom: -1e6 };
+const wide: Bounds = { left: -1e6, right: 1e6 };
 
 /** Runs `seconds` of game time at 60 fps; returns every landing and the final state. */
 function run(
@@ -94,10 +94,22 @@ describe("game physics", () => {
     }
   });
 
-  it("walking off the screen edge is a fall", () => {
-    const bounds: Bounds = { left: 0, right: 500, bottom: -200 };
-    const { fell } = run(spawn(floor), [floor], 5, () => ({ ...none, right: true }), bounds);
-    expect(fell).toBe(true);
+  it("cannot walk past the screen edge", () => {
+    const bounds: Bounds = { left: 0, right: 300 };
+    const { bear, fell } = run(spawn(floor), [floor], 3, () => ({ ...none, right: true }), bounds);
+    expect(fell).toBe(false);
+    expect(bear.x).toBeLessThanOrEqual(300);
+    expect(bear.grounded).toBe(0);
+  });
+
+  it("drops off a tile onto a lower one, and only falling past the lowest tile ends the game", () => {
+    const lower: Platform = { index: 0, left: 0, right: 200, y: 0 };
+    const upper: Platform = { index: 1, left: 300, right: 500, y: 400 };
+    const drop = run(spawn(upper), [lower, upper], 3, (t) => ({ ...none, left: t < 0.8 }));
+    expect(drop.fell).toBe(false);
+    expect(drop.landings).toContain(0);
+    const off = run(spawn(lower), [lower], 3, () => ({ ...none, right: true }));
+    expect(off.fell).toBe(true);
   });
 
   it("a jump needs a fresh press", () => {

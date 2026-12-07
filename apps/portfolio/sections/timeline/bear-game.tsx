@@ -35,7 +35,10 @@ const jump = animation("jump");
 const heldRight = animation("held_right");
 const heldLeft = animation("held_left");
 
-export type GameView = Bounds & { top: number };
+export type GameView = Bounds & { bottom: number; top: number };
+
+/** While falling, the view holds the bear this far above the bottom edge, px. */
+const FOLLOW_MARGIN = 80;
 
 /**
  * The bear in the timeline's world layer (world y up), updated every animation
@@ -49,6 +52,7 @@ export function BearGame({
   getPlatforms,
   getView,
   onLand,
+  onFollow,
   onFall,
   onGone,
 }: {
@@ -60,6 +64,8 @@ export function BearGame({
   /** The visible world area right now. */
   getView: () => GameView;
   onLand: (platform: Platform) => void;
+  /** Keeps a falling bear in view: world y of its feet, and how far above the bottom edge to hold it. */
+  onFollow: (y: number, margin: number) => void;
   onFall: () => void;
   onGone: () => void;
 }) {
@@ -67,8 +73,8 @@ export function BearGame({
   const leavingRef = useRef(leaving);
   leavingRef.current = leaving;
   // Callbacks change every render; the loop reads the latest through a ref.
-  const latest = useRef({ getPlatforms, getView, onLand, onFall, onGone });
-  latest.current = { getPlatforms, getView, onLand, onFall, onGone };
+  const latest = useRef({ getPlatforms, getView, onLand, onFollow, onFall, onGone });
+  latest.current = { getPlatforms, getView, onLand, onFollow, onFall, onGone };
 
   useEffect(() => {
     if (leaving && reducedMotion) latest.current.onGone();
@@ -107,7 +113,7 @@ export function BearGame({
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       clock += dt * 1000;
-      const { getPlatforms, getView, onLand, onFall, onGone } = latest.current;
+      const { getPlatforms, getView, onLand, onFollow, onFall, onGone } = latest.current;
       const platforms = getPlatforms();
       const view = getView();
 
@@ -151,6 +157,9 @@ export function BearGame({
         }
         if (keys.left || keys.right || keys.jump) moved = true;
         bear = result.bear;
+        if (bear.grounded === null && bear.vy < 0 && bear.y < view.bottom + FOLLOW_MARGIN) {
+          onFollow(bear.y, FOLLOW_MARGIN);
+        }
         if (result.fell && !fell) {
           fell = true;
           onFall();

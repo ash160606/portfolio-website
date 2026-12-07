@@ -177,11 +177,13 @@ export default function TimelineOverlay({
     [reducedMotion],
   );
 
-  const { registerLeaf, getPlatforms, getView, scrollToTile, scrollToFirstTile } = useGameWorld(
-    { layout, branch, grown, viewportHeight: size.height, viewportWidth: size.width },
-    scroller,
-    reducedMotion,
-  );
+  const { registerLeaf, getPlatforms, getView, scrollToTile, followBear, scrollToFirstTile } =
+    useGameWorld(
+      { layout, branch, grown, viewportHeight: size.height, viewportWidth: size.width },
+      scroller,
+      reducedMotion,
+      onScroll,
+    );
 
   const onGone = useCallback(() => {
     setGame("off");
@@ -243,6 +245,7 @@ export default function TimelineOverlay({
                     getPlatforms={getPlatforms}
                     getView={getView}
                     onLand={scrollToTile}
+                    onFollow={followBear}
                     onFall={onFall}
                     onGone={onGone}
                   />

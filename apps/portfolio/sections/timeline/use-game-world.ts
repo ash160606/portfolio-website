@@ -25,6 +25,8 @@ export function useGameWorld(
   world: World,
   scroller: RefObject<HTMLElement | null>,
   reducedMotion: boolean,
+  /** Syncs the world layers to a scroll set from code, without waiting for the scroll event. */
+  afterScroll: () => void,
 ) {
   const worldRef = useRef(world);
   worldRef.current = world;
@@ -87,10 +89,29 @@ export function useGameWorld(
     [scroller, reducedMotion],
   );
 
+  /**
+   * Keeps a falling bear at world y `y` exactly `margin` px above the bottom
+   * edge, moving the view with it every frame (never in jumps). Then
+   * `afterScroll` moves the world layers in the same frame.
+   */
+  const followBear = useCallback(
+    (y: number, margin: number) => {
+      const node = scroller.current;
+      if (!node) return;
+      const { layout, viewportHeight } = worldRef.current;
+      const at = 1 - margin / Math.max(1, viewportHeight);
+      const top = layout.scrollDistance - scrollToPlatform(layout, viewportHeight, y, at);
+      if (top <= node.scrollTop) return;
+      node.scrollTop = top;
+      afterScroll();
+    },
+    [scroller, afterScroll],
+  );
+
   const scrollToFirstTile = useCallback(() => {
     const first = getPlatforms().find((p) => p.index === 0);
     if (first) scrollToTile(first);
   }, [getPlatforms, scrollToTile]);
 
-  return { registerLeaf, getPlatforms, getView, scrollToTile, scrollToFirstTile };
+  return { registerLeaf, getPlatforms, getView, scrollToTile, followBear, scrollToFirstTile };
 }

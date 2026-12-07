@@ -34,8 +34,8 @@ export type Physics = {
   height: number;
 };
 
-/** Visible area in world px: the bear falls when it leaves it. */
-export type Bounds = { left: number; right: number; bottom: number };
+/** Horizontal play area in world px: the bear cannot walk past its edges. */
+export type Bounds = { left: number; right: number };
 
 export type StepResult = { bear: Bear; landed: number | null; fell: boolean };
 
@@ -96,6 +96,7 @@ function substep(
   input: Input,
   dt: number,
   platforms: readonly Platform[],
+  bounds: Bounds,
   physics: Physics,
 ): { bear: Bear; landed: number | null } {
   const next = { ...bear };
@@ -119,6 +120,10 @@ function substep(
   next.jumpHeld = input.jump;
 
   next.x += next.vx * dt;
+  next.x = Math.min(
+    bounds.right - physics.halfWidth,
+    Math.max(bounds.left + physics.halfWidth, next.x),
+  );
 
   if (next.grounded === null) {
     next.vy -= physics.gravity * dt;
@@ -145,7 +150,7 @@ function substep(
   return { bear: next, landed };
 }
 
-/** Advances the bear by `dt` seconds. */
+/** Advances the bear by `dt` seconds. `fell` means it dropped below the lowest tile. */
 export function step(
   bear: Bear,
   input: Input,
@@ -159,15 +164,14 @@ export function step(
   let left = Math.max(0, dt);
   while (left > 0) {
     const slice = Math.min(MAX_DT, left);
-    const result = substep(current, input, slice, platforms, physics);
+    const result = substep(current, input, slice, platforms, bounds, physics);
     current = result.bear;
     if (result.landed !== null) landed = result.landed;
     left -= slice;
   }
-  const fell =
-    current.y + physics.height < bounds.bottom ||
-    current.x + physics.halfWidth < bounds.left ||
-    current.x - physics.halfWidth > bounds.right;
+  // Dropping onto lower tiles is allowed; only falling past the lowest one ends the game.
+  const lowest = platforms.reduce((min, p) => Math.min(min, p.y), Number.POSITIVE_INFINITY);
+  const fell = platforms.length > 0 && current.y + physics.height < lowest;
   return { bear: current, landed, fell };
 }
 
