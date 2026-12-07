@@ -3,43 +3,46 @@
 import { formatRange, type TimelineEntry } from "@portfolio/content";
 import { Collapsible } from "@portfolio/ui/collapsible";
 import { Tile } from "@portfolio/ui/tile";
-import type { CSSProperties, Ref } from "react";
+import { memo } from "react";
+import { play } from "../../lib/audio";
 
 export type LeafCopy = { more: string; kinds: Record<TimelineEntry["kind"], string> };
 
 /**
- * One timeline entry: an embossed clay Tile on a short olive stem, placed beside
- * its bend in the branch. `shown` flips once the growing tip passes the node;
- * the fade and scale are CSS transitions (off under reduced motion).
+ * One timeline entry: a clay Tile beside its bend in the branch (its stem is
+ * drawn by BranchLayer). `shown` flips once the growing tip passes the node.
+ * Memoised: scrolling the climb does not re-render the leaves.
  */
-export function Leaf({
-  ref,
+export const Leaf = memo(function Leaf({
+  index,
   entry,
-  side,
-  style,
+  left,
+  top,
+  width,
   shown,
-  stem,
   copy,
-  onFocus,
+  onFocusLeaf,
+  registerLeaf,
 }: {
-  /** The list item, measured by the game for each tile's top edge. */
-  ref?: Ref<HTMLLIElement>;
+  index: number;
   entry: TimelineEntry;
-  side: "left" | "right";
-  style: CSSProperties;
+  left: number;
+  top: number;
+  width: number;
   shown: boolean;
-  /** Stem length, px. */
-  stem: number;
   copy: LeafCopy;
-  onFocus: () => void;
+  onFocusLeaf: (index: number) => void;
+  /** Lets the game measure each tile's top edge. */
+  registerLeaf: (index: number, node: HTMLLIElement | null) => void;
 }) {
   return (
-    <li ref={ref} className="absolute -translate-y-1/2" style={style} onFocusCapture={onFocus}>
-      <span
-        aria-hidden
-        className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-accent"
-        style={side === "right" ? { right: "100%", width: stem } : { left: "100%", width: stem }}
-      />
+    <li
+      ref={(node) => registerLeaf(index, node)}
+      data-hover-silent
+      className="absolute -translate-y-1/2"
+      style={{ left, top, width }}
+      onFocusCapture={() => onFocusLeaf(index)}
+    >
       <Tile
         data-shown={shown}
         aria-labelledby={`leaf-${entry.id}`}
@@ -59,7 +62,7 @@ export function Leaf({
         {entry.detail && (
           <Collapsible.Root>
             {/* Olive text is under 4.5:1 on clay, so the trigger uses body text here. */}
-            <Collapsible.Trigger className="text-text">
+            <Collapsible.Trigger className="text-text" onClick={() => play("click")}>
               {copy.more}
               <svg aria-hidden viewBox="0 0 12 12" className="size-3" fill="none">
                 <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" />
@@ -73,4 +76,4 @@ export function Leaf({
       </Tile>
     </li>
   );
-}
+});

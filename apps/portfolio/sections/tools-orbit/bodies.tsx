@@ -4,6 +4,7 @@ import { useTexture } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import { type ReactNode, Suspense, useEffect, useMemo } from "react";
 import { MeshStandardMaterial, SRGBColorSpace } from "three";
+import { play } from "../../lib/audio";
 import { AssetBoundary } from "./error-boundary";
 
 /**
@@ -42,6 +43,11 @@ export function BodyMaterial({ url, color }: { url: string | undefined; color: s
   );
 }
 
+/** Clears the hand cursor a hovered body set. */
+export function resetCursor() {
+  document.body.style.cursor = "";
+}
+
 /**
  * A clickable sphere. Shows a pointer cursor on hover. Clicks stop propagation
  * so they do not also count as a click on empty space.
@@ -55,6 +61,8 @@ export function Body({
   onSelect: () => void;
   children: ReactNode;
 }) {
+  // pointerout never fires if the canvas is covered or unmounted mid-hover.
+  useEffect(() => () => resetCursor(), []);
   const setCursor = (event: ThreeEvent<PointerEvent>, value: boolean) => {
     event.stopPropagation();
     document.body.style.cursor = value ? "pointer" : "";
@@ -65,6 +73,7 @@ export function Body({
     <mesh
       onClick={(event) => {
         event.stopPropagation();
+        play("planetClick");
         onSelect();
       }}
       onPointerOver={(event) => setCursor(event, true)}

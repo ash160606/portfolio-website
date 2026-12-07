@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { PLACEHOLDER, type TimelineEntry } from "../schemas";
+import type { TimelineEntry } from "../schemas";
 
 /** Newest first. `end: null` means the entry is ongoing. */
 export const timeline: z.input<typeof TimelineEntry>[] = [
@@ -12,7 +12,7 @@ export const timeline: z.input<typeof TimelineEntry>[] = [
     end: null,
     summary: "Web + Game Dev Co-op Position",
     detail:
-      "Building an educational web game for minoritized language learners and archivists. Cut asset load times by 60% with Cloudflare R2 edge caching, reduced PixiJS memory use from 1.05 GB to 380 MB, and ported the app to iOS with Capacitor.js.",
+      "Building an educational web game for minoritized language . Cut asset load times by 60% with Cloudflare R2 edge caching, reduced PixiJS memory use from 1.05 GB to 380 MB, and ported the app to iOS with Capacitor.js. Testing the Sanduq Archive for historical archivists. Writing playwright tests to catch flaky state bugs, ensure autosaving, and authenticated access",
     tags: [],
   },
   {
@@ -34,9 +34,9 @@ export const timeline: z.input<typeof TimelineEntry>[] = [
     org: "UBC",
     start: "2025-09",
     end: "2025-12",
-    summary: "Diving Deeper into Low Level Development - C, C++, ASM",
+    summary: "Low Level Development with C, C++, ASM",
     detail:
-      "Making a simulation that runs MIPS Based ASM as part of coursework, diving deep into data structures, pathfinding algorithms and C compilers",
+      "Making a simulation that runs MIPS Based ASM as part of coursework, studying data structures, pathfinding algorithms and C compilers",
     tags: [],
   },
   {
@@ -71,8 +71,8 @@ export const timeline: z.input<typeof TimelineEntry>[] = [
     org: "UBC",
     start: "2025-05",
     end: "2025-05",
-    summary: "Accepted to UBC Science Co-op as a first year applicant",
-    detail: "Finished the year of strong academically with a 90%+ GPA.",
+    summary: "Finished the year of strong academically with a 90%+ GPA.",
+    detail: "Accepted to UBC Science Co-op as a first year applicant",
     tags: [],
   },
   {
@@ -90,11 +90,11 @@ export const timeline: z.input<typeof TimelineEntry>[] = [
     id: "mnist-classifier",
     kind: "project",
     title: "Binary Classifier on the MNIST Dataset",
-    org: PLACEHOLDER,
+    org: "UBC",
     start: "2025-03",
     end: "2025-04",
     summary:
-      "Entered the world of Machine Learning through image classification - 99% accuracy on held out test set",
+      "Experimenting with Machine Learning through image classification - 99% accuracy on held out test set",
     detail:
       "Getting proficient with Python, understanding vectorized scripting, ML Training principles (k-fold cross-validation, parameter fine-tuning, blind testing)",
     tags: ["ml"],
@@ -103,7 +103,7 @@ export const timeline: z.input<typeof TimelineEntry>[] = [
     id: "tidal-regression",
     kind: "project",
     title: "Tidal Height Regression Model",
-    org: PLACEHOLDER,
+    org: "UBC",
     start: "2025-01",
     end: "2025-01",
     summary: "Used real data from Steveston Harbor",

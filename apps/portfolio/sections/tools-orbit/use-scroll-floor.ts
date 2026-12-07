@@ -3,26 +3,63 @@
 import { type RefObject, useEffect } from "react";
 
 /**
- * While `active`, the page cannot scroll past the bottom of `ref`: the floor is
- * the scroll position where the element's bottom meets the viewport's bottom.
- * Scrolling up stays free. If the page is further down when it activates, it
- * is moved up to the floor at once, so the element is never cut off below.
- *
- * Wheel and touch scrolling down are cancelled at the floor (no jitter); any
- * other scroll (keyboard, scrollbar) is clamped back.
+ * Scroll position that shows all of an element: its top at the viewport's top,
+ * or, if it is taller than the viewport, its bottom at the viewport's bottom.
+ * Clamped to what the page can actually scroll to.
  */
-export function useScrollFloor(ref: RefObject<Element | null>, active: boolean) {
+export function restingScroll(
+  rect: { top: number; bottom: number },
+  scrollY: number,
+  viewportHeight: number,
+  maxScroll: number,
+): number {
+  const top = rect.top + scrollY;
+  const bottom = rect.bottom + scrollY;
+  return Math.min(Math.max(0, maxScroll), Math.max(0, top, bottom - viewportHeight));
+}
+
+/** How long a smooth snap may take before the floor takes over regardless. */
+const SNAP_TIMEOUT_MS = 1200;
+
+/**
+ * While `active`, the page glides to the element's resting position and cannot
+ * scroll further down than it; scrolling up stays free. Wheel and touch are
+ * cancelled at the floor, anything else is clamped back.
+ */
+export function useScrollFloor(
+  ref: RefObject<Element | null>,
+  active: boolean,
+  reducedMotion = false,
+) {
   useEffect(() => {
     const node = ref.current;
     if (!active || !node) return;
 
     let floor = 0;
     const measure = () => {
-      const bottom = node.getBoundingClientRect().bottom + window.scrollY;
-      floor = Math.max(0, bottom - window.innerHeight);
+      const root = document.documentElement;
+      floor = restingScroll(
+        node.getBoundingClientRect(),
+        window.scrollY,
+        window.innerHeight,
+        root.scrollHeight - window.innerHeight,
+      );
     };
+
+    // While the page glides to the floor, clamping would cut the glide short.
+    let snapping = false;
+    let snapTimer = 0;
+    const endSnap = () => {
+      snapping = false;
+      window.clearTimeout(snapTimer);
+    };
+
     const atFloor = () => window.scrollY >= floor - 1;
     const clamp = () => {
+      if (snapping) {
+        if (Math.abs(window.scrollY - floor) <= 1) endSnap();
+        return;
+      }
       if (window.scrollY > floor) window.scrollTo({ top: floor, behavior: "instant" });
     };
 
@@ -40,23 +77,38 @@ export function useScrollFloor(ref: RefObject<Element | null>, active: boolean) 
       touchY = y;
     };
     const onResize = () => {
+      endSnap();
       measure();
       clamp();
     };
 
     measure();
-    clamp();
+    if (Math.abs(window.scrollY - floor) > 1) {
+      if (reducedMotion) {
+        window.scrollTo({ top: floor, behavior: "instant" });
+      } else {
+        snapping = true;
+        snapTimer = window.setTimeout(() => {
+          endSnap();
+          clamp();
+        }, SNAP_TIMEOUT_MS);
+        window.scrollTo({ top: floor, behavior: "smooth" });
+      }
+    }
     window.addEventListener("scroll", clamp, { passive: true });
+    window.addEventListener("scrollend", endSnap);
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("resize", onResize);
     return () => {
+      endSnap();
       window.removeEventListener("scroll", clamp);
+      window.removeEventListener("scrollend", endSnap);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("resize", onResize);
     };
-  }, [ref, active]);
+  }, [ref, active, reducedMotion]);
 }

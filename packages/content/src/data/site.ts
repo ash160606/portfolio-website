@@ -20,22 +20,23 @@ export const site: z.input<typeof Site> = {
   ],
   loading: {
     label: "Loading the site",
-    // [PLACEHOLDER] playful loading lines, shown in rotation. Write your own.
     messages: [
-      "[PLACEHOLDER] Polishing the moons…",
-      "[PLACEHOLDER] Spinning up the Earth…",
-      "[PLACEHOLDER] Watering the branch…",
-      "[PLACEHOLDER] Counting pixels…",
+      "npm run dev'ing",
+      "thinking of a commit message",
+      "waiting for CI to be green",
+      "waiting for a lgtm!",
     ],
   },
   error: { message: "An error occurred :(" },
   sections: {
     social: { label: "Contact and profiles" },
     tools: {
-      title: "My Tools",
+      title: "My Ecosystem",
       hint: "Click to explore oMo",
       back: "Back to orbit",
       earth: "Earth: my journey",
+      details: "(show all tools)",
+      close: "Close",
     },
     timeline: {
       open: "Climb my journey",
@@ -51,5 +52,6 @@ export const site: z.input<typeof Site> = {
         jump: "Jump",
       },
     },
+    sound: { label: "Sound" },
   },
 };

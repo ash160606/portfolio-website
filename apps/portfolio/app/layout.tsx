@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { fontVariables } from "./fonts";
 import "./globals.css";
+import { SoundToggle } from "../sections/sound-toggle";
 import { ScrollReset } from "./scroll-reset";
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <main id="main">{children}</main>
+        <SoundToggle />
       </body>
     </html>
   );

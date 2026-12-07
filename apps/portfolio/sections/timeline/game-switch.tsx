@@ -19,6 +19,7 @@ export function GameSwitch({
     <button
       type="button"
       role="switch"
+      data-hover-silent
       aria-checked={checked}
       onClick={onToggle}
       className="group inline-flex min-h-11 items-center gap-3 rounded-button bg-surface-raised/85 px-3 font-ui text-sm text-text shadow-emboss-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

@@ -5,8 +5,10 @@ import { Button } from "@portfolio/ui/button";
 import { Dialog } from "@portfolio/ui/dialog";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { play } from "../../lib/audio";
 import { useInView, usePrefersReducedMotion } from "../../lib/client-hooks";
 import type { TimelineCopy } from "../timeline/timeline-overlay";
+import { ToolList } from "./tool-list";
 import { type Focus, type OrbitAssets, type OrbitGroup, sameFocus } from "./types";
 import { useScrollFloor } from "./use-scroll-floor";
 
@@ -15,9 +17,15 @@ const Scene = dynamic(() => import("./scene"), { ssr: false });
 const TimelineOverlay = dynamic(() => import("../timeline/timeline-overlay"), { ssr: false });
 
 /** The stage's box in viewport px, captured when the climb opens. */
-type Frame = { top: number; left: number; width: number; height: number };
+type StageBox = { top: number; left: number; width: number; height: number };
 
-export type OrbitCopy = { hint: string; back: string; earth: string };
+export type OrbitCopy = {
+  hint: string;
+  back: string;
+  earth: string;
+  details: string;
+  close: string;
+};
 
 export type OrbitTimeline = {
   entries: TimelineEntry[];
@@ -37,50 +45,76 @@ export function OrbitClient({
 }) {
   const [focus, setFocus] = useState<Focus>(null);
   const [climbing, setClimbing] = useState(false);
-  const [frame, setFrame] = useState<Frame | null>(null);
+  /** The timeline was closed and its branch is shrinking back; the dialog stays open until it is done. */
+  const [collapsing, setCollapsing] = useState(false);
+  const [stageBox, setStageBox] = useState<StageBox | null>(null);
+  /** The focused group's tool list card. */
+  const [listOpen, setListOpen] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const stage = useRef<HTMLDivElement>(null);
   const inView = useInView(stage);
-  // While zoomed on Earth or a moon, the page cannot scroll past the bottom of the scene.
-  useScrollFloor(stage, focus !== null && !climbing);
+  // While zoomed on Earth or a moon, the page snaps to show the whole scene and cannot scroll past it.
+  useScrollFloor(stage, focus !== null && !climbing, reducedMotion);
 
   const select = useCallback((next: Focus) => {
     setFocus((current) => (sameFocus(current, next) ? current : next));
   }, []);
 
+  // A woosh each time the camera zooms in to a body or back out to the overview.
+  const lastFocus = useRef(focus);
+  useEffect(() => {
+    if (lastFocus.current === focus) return;
+    lastFocus.current = focus;
+    play("woosh");
+  }, [focus]);
+
+  // A new focus starts with the tool list closed.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resets on every focus change.
+  useEffect(() => setListOpen(false), [focus]);
+
   // Pin the canvas to the stage's current box, so its size (and the camera pose) never changes.
-  const measureFrame = useCallback(() => {
+  const measureStage = useCallback(() => {
     const node = stage.current;
     if (!node) return;
     const { top, left, width, height } = node.getBoundingClientRect();
-    setFrame({ top, left, width, height });
+    setStageBox({ top, left, width, height });
   }, []);
 
   const setTimelineOpen = useCallback(
     (open: boolean) => {
-      if (open) measureFrame();
-      setClimbing(open);
+      if (open) {
+        measureStage();
+        setCollapsing(false);
+        setClimbing(true);
+      } else {
+        // Close plays the collapse first (the overlay skips it under reduced motion).
+        setCollapsing(true);
+      }
     },
-    [measureFrame],
+    [measureStage],
   );
+  const finishCollapse = useCallback(() => {
+    setCollapsing(false);
+    setClimbing(false);
+  }, []);
 
   useEffect(() => {
     if (!climbing) return;
-    window.addEventListener("resize", measureFrame);
-    return () => window.removeEventListener("resize", measureFrame);
-  }, [climbing, measureFrame]);
+    window.addEventListener("resize", measureStage);
+    return () => window.removeEventListener("resize", measureStage);
+  }, [climbing, measureStage]);
 
-  const pinned = climbing && frame !== null;
+  const pinned = climbing && stageBox !== null;
 
   useEffect(() => {
-    // While climbing, Escape belongs to the dialog (it closes the timeline, not the dome shot).
-    if (focus === null || climbing) return;
+    // While climbing or reading the tool list, Escape belongs to that dialog, not the zoom.
+    if (focus === null || climbing || listOpen) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setFocus(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focus, climbing]);
+  }, [focus, climbing, listOpen]);
 
   const focusedGroup =
     focus?.kind === "moon" ? groups.find((g) => g.slug === focus.slug) : undefined;
@@ -105,7 +139,7 @@ export function OrbitClient({
               ? "fixed overflow-hidden rounded-card"
               : "absolute inset-0 overflow-hidden rounded-card"
           }
-          style={pinned ? frame : undefined}
+          style={pinned ? stageBox : undefined}
         >
           {/* Same box as the canvas, so nothing shifts when three.js arrives. The canvas paints over it. */}
           {assets.fallback && (
@@ -123,6 +157,7 @@ export function OrbitClient({
             focus={focus}
             onSelect={select}
             reducedMotion={reducedMotion}
+            earthLabel={timeline.copy.title}
             active={inView}
           />
         </div>
@@ -156,16 +191,24 @@ export function OrbitClient({
             </ul>
 
             {focus !== null && (
-              <div className="absolute top-4 right-4 flex flex-col items-end gap-2">
-                <Button variant="secondary" size="sm" onClick={() => setFocus(null)}>
-                  {copy.back}
-                </Button>
+              // Sticky inside a stage-sized layer: if the stage's top is scrolled off, Back stays on screen.
+              <div className="pointer-events-none absolute inset-0">
+                <div className="pointer-events-auto sticky top-4 mt-4 mr-4 ml-auto w-max">
+                  <Button variant="secondary" size="sm" onClick={() => setFocus(null)}>
+                    {copy.back}
+                  </Button>
+                </div>
               </div>
             )}
 
             {focusedGroup && (
-              <h3 className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-button bg-surface-raised/80 px-4 py-2 font-display text-lg text-text">
-                {focusedGroup.title}
+              <h3 className="absolute bottom-6 left-1/2 -translate-x-1/2 font-display text-lg">
+                <ToolList
+                  group={focusedGroup}
+                  copy={copy}
+                  open={listOpen}
+                  onOpenChange={setListOpen}
+                />
               </h3>
             )}
 
@@ -191,7 +234,9 @@ export function OrbitClient({
               entries={timeline.entries}
               copy={timeline.copy}
               reducedMotion={reducedMotion}
-              domeBox={frame}
+              domeBox={stageBox}
+              collapsing={collapsing}
+              onCollapsed={finishCollapse}
             />
           )}
         </Dialog.Root>

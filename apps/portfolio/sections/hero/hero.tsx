@@ -12,6 +12,8 @@ import { TypedName } from "./typed-name";
 const namePosition = {
   "--hero-name-x": "50%",
   "--hero-name-bottom": "20%", // the name's baseline box sits this far up from the banner's bottom
+  // Phones: the cutout reaches about 32% up the 4:5 crop, so the name sits clear above it.
+  "--hero-name-bottom-mobile": "36%",
   "--hero-focus": "50% 35%", // object-position shared by both image layers
 } as CSSProperties;
 
@@ -34,7 +36,7 @@ function LayerPicture({
   const { bg } = assets.hero;
   const desktop = publicAsset(layer.desktop);
   const mobile = publicAsset(layer.mobile) ?? desktop;
-  // TODO(aadit): nothing renders for this layer until its files exist (see assets.ts).
+  // A layer whose files are missing renders nothing.
   if (!desktop || !mobile) return null;
   const common = { alt: "", sizes: "100vw", quality: 85 } as const;
   const {
@@ -89,7 +91,7 @@ export function Hero() {
       <TypedName
         id="hero-title"
         text={site.name}
-        className="absolute bottom-(--hero-name-bottom) left-(--hero-name-x) w-max max-w-[96%] -translate-x-1/2 text-balance text-center font-display text-hero text-on-image leading-none"
+        className="absolute bottom-(--hero-name-bottom-mobile) left-(--hero-name-x) w-max max-w-[96%] -translate-x-1/2 text-balance md:bottom-(--hero-name-bottom) text-center font-display text-hero text-on-image leading-none"
       />
 
       <LayerPicture layer={assets.hero.fg} className={`pointer-events-none ${layerClass}`} />

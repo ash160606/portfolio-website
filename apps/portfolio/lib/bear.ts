@@ -1,7 +1,7 @@
 /**
  * The bear sprite sheets (public/bear-sprites), read from their own atlas
  * JSON, which is the source of truth for frame rects, timings and anchors.
- * See public/bear-sprites/AGENTS.md. Scale by whole numbers only.
+ * See docs/bear-sprites.md. Scale by whole numbers only.
  *
  * Two sheets: the main one (48×48 frames, anchor at the feet) and the held
  * one (64×64 frames, anchor at the grab point on the back of the waist).
@@ -12,7 +12,7 @@ import main from "../public/bear-sprites/bear_sheet.json";
 export const SHEET_CSS = "/bear-sprites/bear.css";
 /** Main sheet frame size, source px. */
 export const FRAME = 48;
-/** Collision box from AGENTS.md: about 24×36 of the 48×48 frame, feet at the bottom. */
+/** Collision box from docs/bear-sprites.md: about 24×36 of the 48×48 frame, feet at the bottom. */
 export const HITBOX = { w: 24, h: 36 };
 
 type Atlas = {

@@ -14,6 +14,7 @@ import {
   type Sphere,
   type Vec3,
 } from "./camera";
+import { EARTH_RADIUS, FOV } from "./constants";
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const deg = (rad: number) => (rad * 180) / Math.PI;
@@ -88,8 +89,39 @@ describe("overviewPose", () => {
     { center: [0, 1.5, -4], radius: 0.5 },
   ];
 
-  it("looks at the origin", () => {
-    expect(overviewPose(system, 40, 16 / 9).target).toEqual([0, 0, 0]);
+  it("looks straight down the middle, from the requested elevation", () => {
+    const pose = overviewPose(system, 40, 16 / 9, 18);
+    expect(pose.target[0]).toBe(0);
+    expect(pose.position[0]).toBe(0);
+    const view = sub(pose.position, pose.target);
+    expect(deg(Math.atan2(view[1], view[2]))).toBeCloseTo(18);
+  });
+
+  it("centres a lopsided system in the frame instead of aiming at the origin", () => {
+    // Everything sits above Earth: aiming at the origin would leave the bottom half empty.
+    const lopsided: Sphere[] = [
+      { center: [0, 0, 0], radius: 1 },
+      { center: [3, 3, 0], radius: 0.5 },
+      { center: [-3, 3, 0], radius: 0.5 },
+    ];
+    const pose = overviewPose(lopsided, 40, 16 / 9);
+    expect(pose.target[1]).toBeGreaterThan(0);
+    const e = (18 * Math.PI) / 180;
+    for (const s of lopsided) expect(inFrame(pose, s, 40, 16 / 9)).toBe(true);
+    // About as much room above the system as below it.
+    const tan = Math.tan((20 * Math.PI) / 180) * 0.98;
+    const fwd = sub(pose.target, pose.position);
+    const f = length(fwd);
+    const forward: Vec3 = [fwd[0] / f, fwd[1] / f, fwd[2] / f];
+    const up: Vec3 = [0, Math.cos(e), -Math.sin(e)];
+    const extent = (sign: number) =>
+      Math.max(
+        ...lopsided.map(({ center, radius }) => {
+          const rel = sub(center, pose.position);
+          return (sign * dot(rel, up) + radius) / (dot(rel, forward) * tan);
+        }),
+      );
+    expect(Math.abs(extent(1) - extent(-1))).toBeLessThan(0.1);
   });
 
   it("keeps every sphere inside the frame, on wide and portrait views", () => {
@@ -152,8 +184,9 @@ describe("moonFocusPose", () => {
 });
 
 describe("earthDomePose", () => {
-  const R = 1.6;
-  const fov = 40;
+  // The scene's own numbers: the timeline lines its branch up with this dome.
+  const R = EARTH_RADIUS;
+  const fov = FOV;
   const { position, target } = earthDomePose(R, fov, 16 / 9);
 
   it("puts the camera level with the equator", () => {

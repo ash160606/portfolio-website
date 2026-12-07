@@ -24,7 +24,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     });
 
     test("keyboard reaches a hidden group button, which becomes visible", async ({ page }) => {
-      await page.getByRole("heading", { name: "My Tools" }).click();
+      await page.getByRole("heading", { name: "My Ecosystem" }).click();
       const button = await tabTo(page, "FullStack Development");
       await expect(button).toBeVisible();
     });
@@ -32,7 +32,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     test("selecting a group shows Back, announces the tools, and Escape resets", async ({
       page,
     }) => {
-      await page.getByRole("heading", { name: "My Tools" }).click();
+      await page.getByRole("heading", { name: "My Ecosystem" }).click();
       const button = await tabTo(page, "Tools & Platforms");
       await page.keyboard.press("Enter");
 
@@ -46,7 +46,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     });
 
     test("Back returns to the overview from the Earth shot", async ({ page }) => {
-      await page.getByRole("heading", { name: "My Tools" }).click();
+      await page.getByRole("heading", { name: "My Ecosystem" }).click();
       await tabTo(page, "Earth: my journey");
       await page.keyboard.press("Enter");
       await page.getByRole("button", { name: "Back to orbit" }).click();
@@ -57,7 +57,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       const overview = await new AxeBuilder({ page }).withTags(axeTags).analyze();
       expect(overview.violations).toEqual([]);
 
-      await page.getByRole("heading", { name: "My Tools" }).click();
+      await page.getByRole("heading", { name: "My Ecosystem" }).click();
       await tabTo(page, "FullStack Development");
       await page.keyboard.press("Enter");
       const focused = await new AxeBuilder({ page }).withTags(axeTags).analyze();

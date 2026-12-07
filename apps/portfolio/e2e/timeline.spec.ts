@@ -6,7 +6,7 @@ async function openTimeline(page: Page) {
   await page.goto("/");
   await waitForBoot(page);
   await page.locator("#tools").scrollIntoViewIfNeeded();
-  await page.getByRole("heading", { name: "My Tools" }).click();
+  await page.getByRole("heading", { name: "My Ecosystem" }).click();
   const earth = page.getByRole("button", { name: "Earth: my journey", exact: true });
   for (let i = 0; i < 10 && !(await earth.evaluate((el) => el === document.activeElement)); i++) {
     await page.keyboard.press("Tab");

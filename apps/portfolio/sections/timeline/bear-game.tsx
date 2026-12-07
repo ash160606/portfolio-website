@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
+import { play } from "../../lib/audio";
 import { animation, type Frame, frame, frameAt } from "../../lib/bear";
 import {
   airFrame,
@@ -14,7 +15,7 @@ import {
   step,
 } from "./game";
 
-/** Whole-number pixel scale for the sprite (AGENTS.md: integer scaling only). */
+/** Whole-number pixel scale for the sprite (integer scaling only, see docs/bear-sprites.md). */
 export const BEAR_SCALE = 2;
 /**
  * When the bear is picked up, the drawing anchor moves from the feet to the
@@ -37,14 +38,9 @@ const heldLeft = animation("held_left");
 export type GameView = Bounds & { top: number };
 
 /**
- * The bear, drawn from the sprite sheets with frame rects and anchors from their JSON,
- * positioned in the timeline's world layer (world y up; the layer's origin is
- * world y 0). Physics, frame and position update every animation frame through
- * a ref, so React never re-renders while playing.
- *
- * `leaving` plays the rise-away: the bear is picked up (the held animation, by
- * the way it faces) and carried up off the top of the screen,
- * then `onGone` fires. A fall calls `onFall` (the overlay then sets `leaving`).
+ * The bear in the timeline's world layer (world y up), updated every animation
+ * frame through refs, so React never re-renders while playing. `leaving` carries
+ * it off the top of the screen, then `onGone` fires.
  */
 export function BearGame({
   input,
@@ -116,8 +112,10 @@ export function BearGame({
       const view = getView();
 
       if (!bear) {
+        // Spawn on the lowest tile only once it is on screen (the view may still be
+        // scrolling down to it), so the bear never starts out of view and "falls".
         const first = platforms.find((p) => p.index === 0);
-        if (first) {
+        if (first && first.y >= view.bottom && first.y <= view.top) {
           bear = spawn(first);
           onLand(first);
         }
@@ -140,7 +138,10 @@ export function BearGame({
         const physics = physicsFor(maxRise(platforms), BEAR_SCALE);
         const keys = input.current;
         const result = step(bear, keys, dt, platforms, view, physics);
-        if (result.bear.vy > 0 && bear.grounded !== null) jumpedAt = clock;
+        if (result.bear.vy > 0 && bear.grounded !== null) {
+          jumpedAt = clock;
+          play("gameJump");
+        }
         if (result.landed !== null) {
           landedAt = clock;
           if (result.landed !== bear.grounded) {
@@ -160,7 +161,7 @@ export function BearGame({
         let shown: Frame;
         let flip = false;
         if (leavingRef.current) {
-          // Held sheet: pick the facing, never flip (AGENTS.md).
+          // Held sheet: pick the facing, never flip.
           shown = frameAt(bear.facing < 0 ? heldLeft : heldRight, clock) ?? frame("idle_front");
         } else if (!moved) {
           shown = frame("idle_front");

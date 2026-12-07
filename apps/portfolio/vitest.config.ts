@@ -5,6 +5,6 @@ export default defineProject({
   test: {
     name: "portfolio",
     environment: "node",
-    include: ["sections/**/*.test.ts"],
+    include: ["sections/**/*.test.ts", "lib/**/*.test.ts"],
   },
 });

@@ -55,6 +55,10 @@ export const Site = z.object({
       back: z.string(),
       /** Accessible label for the Earth button (the timeline entry point). */
       earth: z.string(),
+      /** Screen-reader suffix on a focused group's title, which opens its tool list. */
+      details: z.string(),
+      /** Label of the button that closes a group's tool list. */
+      close: z.string(),
     }),
     timeline: z.object({
       /** Button on the Earth dome shot that opens the timeline. */
@@ -76,6 +80,11 @@ export const Site = z.object({
         right: z.string(),
         jump: z.string(),
       }),
+    }),
+    /** The sound on/off button in the corner. */
+    sound: z.object({
+      /** Accessible name. Stays the same either way; aria-pressed carries on/off. */
+      label: z.string(),
     }),
   }),
 });

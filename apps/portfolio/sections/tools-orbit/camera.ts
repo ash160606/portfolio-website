@@ -63,12 +63,16 @@ export function fitDistance(radius: number, fovDeg: number, aspect: number): num
 export type Sphere = { center: Vec3; radius: number };
 
 /**
- * Camera pose for the overview: looking at the origin from `elevationDeg`
- * above the horizon, at the smallest distance that keeps every sphere inside
- * the frame (with `margin` < 1 leaving a border), both across and up/down.
+ * Camera pose for the overview: looking down from `elevationDeg` above the
+ * horizon, at the smallest distance that keeps every sphere inside the frame
+ * (with `margin` < 1 leaving a border), both across and up/down.
  *
  * In camera space a sphere at p sits at depth d − p·u (u: unit vector toward
  * the camera) and needs |offset| + r ≤ depth · tan(fov/2) · margin on each axis.
+ * The camera may also slide along its own up axis by s (the target slides
+ * with it, so the view direction is unchanged): the vertical offset becomes
+ * p·up − s. The s that needs the smallest distance centres the system in the
+ * frame, so a lopsided system (moons passing low in front) still fills it.
  */
 export function overviewPose(
   spheres: readonly Sphere[],
@@ -82,14 +86,47 @@ export function overviewPose(
   const tanH = Math.tan(toRad(fovDeg) / 2) * aspect * margin;
   const u: Vec3 = [0, Math.sin(e), Math.cos(e)];
   const up: Vec3 = [0, Math.cos(e), -Math.sin(e)];
-  let d = 0;
+  const distance = (shift: number) => {
+    let d = 0;
+    for (const { center: p, radius } of spheres) {
+      const toward = p[1] * u[1] + p[2] * u[2];
+      const across = Math.abs(p[0]) + radius;
+      const vertical = Math.abs(p[1] * up[1] + p[2] * up[2] - shift) + radius;
+      d = Math.max(d, toward + radius + across / tanH, toward + radius + vertical / tanV);
+    }
+    return d;
+  };
+  // distance(shift) is a max of V-shaped functions, so convex: a ternary search finds its minimum.
+  let reach = 0;
+  for (const { center: p, radius } of spheres) {
+    reach = Math.max(reach, Math.abs(p[1] * up[1] + p[2] * up[2]) + radius);
+  }
+  let lo = -reach;
+  let hi = reach;
+  for (let i = 0; i < 60; i++) {
+    const a = lo + (hi - lo) / 3;
+    const b = hi - (hi - lo) / 3;
+    if (distance(a) <= distance(b)) hi = b;
+    else lo = a;
+  }
+  const d = distance((lo + hi) / 2);
+  // Often a range of shifts all need d (the width binds, not the height): take its middle,
+  // so the system sits centred up and down instead of hugging one edge.
+  let low = -Infinity;
+  let high = Infinity;
   for (const { center: p, radius } of spheres) {
     const toward = p[1] * u[1] + p[2] * u[2];
-    const across = Math.abs(p[0]) + radius;
-    const vertical = Math.abs(p[1] * up[1] + p[2] * up[2]) + radius;
-    d = Math.max(d, toward + radius + across / tanH, toward + radius + vertical / tanV);
+    const v = p[1] * up[1] + p[2] * up[2];
+    const slack = Math.max(0, (d - toward - radius) * tanV - radius);
+    low = Math.max(low, v - slack);
+    high = Math.min(high, v + slack);
   }
-  return { position: [0, d * u[1], d * u[2]], target: [0, 0, 0] };
+  const shift = low <= high ? (low + high) / 2 : (lo + hi) / 2;
+  const target: Vec3 = [0, shift * up[1], shift * up[2]];
+  return {
+    position: [0, target[1] + d * u[1], target[2] + d * u[2]],
+    target,
+  };
 }
 
 /**

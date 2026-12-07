@@ -36,14 +36,6 @@ export function useInView(ref: RefObject<Element | null>): boolean {
   return inView;
 }
 
-/**
- * Reads a colour token from tokens.css at runtime, so the 3D scene uses the
- * same palette as the page without repeating any raw values.
- */
-export function readToken(name: `--pf-${string}`): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
 const serverBoot: BootSnapshot = { done: 0, total: 0, lifted: false };
 
 /** Live cold-start progress. The server always renders the loading state. */

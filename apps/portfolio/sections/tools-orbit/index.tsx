@@ -4,7 +4,7 @@ import { publicAsset } from "../../lib/public-asset";
 import { OrbitClient } from "./orbit-client";
 import type { OrbitAssets } from "./types";
 
-/** "My Tools": Earth with one moon per tool group. Server component; the scene itself is client-only and lazy. */
+/** "My Ecosystem": Earth with one moon per tool group. The scene itself is client-only and lazy. */
 export function ToolsOrbit() {
   const copy = site.sections.tools;
   const groups = tools.map((group) => ({
@@ -38,7 +38,7 @@ export function ToolsOrbit() {
         assets={available}
         timeline={{
           entries: timeline,
-          copy: site.sections.timeline,
+          copy: { ...site.sections.timeline, sound: site.sections.sound.label },
         }}
       />
     </section>

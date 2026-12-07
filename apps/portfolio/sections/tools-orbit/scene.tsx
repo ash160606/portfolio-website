@@ -5,45 +5,41 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
 import { bootTask, isSettled, settle } from "../../lib/boot";
-import { readToken, useBootSnapshot } from "../../lib/client-hooks";
-import { Body, BodyMaterial, preloadTextures } from "./bodies";
+import { useBootSnapshot } from "../../lib/client-hooks";
+import { readToken } from "../../lib/tokens";
+import { Body, BodyMaterial, preloadTextures, resetCursor } from "./bodies";
 import { FirstFrame, Settle, TextureReady } from "./boot-signals";
 import {
   earthDomePose,
   moonFocusPose,
-  type Orbit,
   orbitPosition,
   overviewPose,
   type Pose,
   type Sphere,
 } from "./camera";
-import { EARTH_RADIUS, FOV } from "./constants";
-import { FontWarmup, ToolRing } from "./tool-ring";
+import {
+  EARTH_RADIUS,
+  EARTH_RING_RADIUS,
+  EARTH_SPIN,
+  FOV,
+  MOON_RADIUS,
+  ORBITS,
+  RING_RADIUS,
+} from "./constants";
+import { EquatorRing, FontWarmup, fillRing } from "./equator-ring";
 import type { Focus, OrbitAssets, OrbitGroup } from "./types";
 
-const MOON_RADIUS = 0.45;
-const RING_RADIUS = 0.74;
-const EARTH_SPIN = 0.05; // radians per second
-
 /**
- * One orbit per tool group, in content order. Each far side tilts up (negative
- * tilt), so from the overview camera a moon passes over the top of Earth
- * instead of disappearing behind it, and `sweep` hurries it across that half.
+ * Everything the overview must keep in frame: Earth, and each orbit sampled all
+ * the way round, each sized to its title ring so the equator text never clips.
  */
-const orbits: Orbit[] = [
-  { radius: 3.2, speed: 0.32, phase: 0.4, tilt: -0.4, sweep: 0.55 },
-  { radius: 4.0, speed: 0.24, phase: 2.5, tilt: -0.26, sweep: 0.55 },
-  { radius: 4.8, speed: 0.18, phase: 4.4, tilt: -0.16, sweep: 0.55 },
-];
-
-/** Everything the overview must keep in frame: Earth, and each orbit sampled all the way round. */
 const ORBIT_SAMPLES = 48;
 const systemSpheres: Sphere[] = [
-  { center: [0, 0, 0], radius: EARTH_RADIUS },
-  ...orbits.flatMap((orbit) =>
+  { center: [0, 0, 0], radius: EARTH_RING_RADIUS },
+  ...ORBITS.flatMap((orbit) =>
     Array.from({ length: ORBIT_SAMPLES }, (_, i) => ({
       center: orbitPosition(((i / ORBIT_SAMPLES) * 2 * Math.PI) / orbit.speed, orbit),
-      radius: MOON_RADIUS,
+      radius: RING_RADIUS,
     })),
   ),
 ];
@@ -54,6 +50,8 @@ export type SceneProps = {
   focus: Focus;
   onSelect: (focus: Focus) => void;
   reducedMotion: boolean;
+  /** Earth's equator title in the overview. */
+  earthLabel: string;
   /** False while the section is off screen: the render loop stops. */
   active: boolean;
 };
@@ -81,7 +79,7 @@ export default function Scene(props: SceneProps) {
       aria-hidden
       dpr={[1, 2]}
       frameloop={active || !built ? "always" : "never"}
-      camera={{ fov: FOV, near: 0.05, far: 200, position: [0, 4, 18] }}
+      camera={{ fov: FOV, near: 0.05, far: 200, position: [0, 5, 21] }}
       onPointerMissed={() => {
         if (focus !== null) onSelect(null);
       }}
@@ -104,7 +102,7 @@ export default function Scene(props: SceneProps) {
   );
 }
 
-function System({ assets, groups, focus, onSelect, reducedMotion }: SceneProps) {
+function System({ assets, groups, focus, onSelect, reducedMotion, earthLabel }: SceneProps) {
   const controls = useRef<CameraControlsImpl>(null);
   const earth = useRef<Group>(null);
   const moons = useRef<(Group | null)[]>([]);
@@ -117,7 +115,7 @@ function System({ assets, groups, focus, onSelect, reducedMotion }: SceneProps) 
     () => ({
       earth: readToken("--pf-color-accent-soft"),
       moon: readToken("--pf-color-surface"),
-      ring: readToken("--pf-color-primary-deep"),
+      ring: readToken("--pf-color-on-image"),
     }),
     [],
   );
@@ -125,7 +123,7 @@ function System({ assets, groups, focus, onSelect, reducedMotion }: SceneProps) 
   useFrame((_, delta) => {
     if (!reducedMotion && focus === null) clock.current += delta;
     moons.current.forEach((moon, i) => {
-      const orbit = orbits[i];
+      const orbit = ORBITS[i];
       if (!moon || !orbit) return;
       moon.position.set(...orbitPosition(clock.current, orbit));
       // While something is focused, the other moons shrink away so the shot stays clean.
@@ -140,6 +138,10 @@ function System({ assets, groups, focus, onSelect, reducedMotion }: SceneProps) 
     if (earth.current && !reducedMotion) earth.current.rotation.y += delta * EARTH_SPIN;
   });
 
+  // A zoom changes what is under the pointer without a pointerout.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on every focus change.
+  useEffect(resetCursor, [focus]);
+
   // Move the camera whenever the focus or the viewport shape changes.
   useEffect(() => {
     const cameraControls = controls.current;
@@ -151,7 +153,7 @@ function System({ assets, groups, focus, onSelect, reducedMotion }: SceneProps) 
     } else if (focus.kind === "earth") {
       pose = earthDomePose(EARTH_RADIUS, FOV, aspect);
     } else {
-      const orbit = orbits[groups.findIndex((g) => g.slug === focus.slug)];
+      const orbit = ORBITS[groups.findIndex((g) => g.slug === focus.slug)];
       if (!orbit) return;
       const { x, y, z } = camera.position;
       pose = moonFocusPose(
@@ -165,6 +167,12 @@ function System({ assets, groups, focus, onSelect, reducedMotion }: SceneProps) 
     void cameraControls.setLookAt(...pose.position, ...pose.target, !reducedMotion);
   }, [focus, aspect, reducedMotion, groups, camera]);
 
+  const earthRing = useMemo(() => fillRing(earthLabel, EARTH_RING_RADIUS), [earthLabel]);
+  const moonTitles = useMemo(
+    () => groups.map((group) => fillRing(group.title, RING_RADIUS)),
+    [groups],
+  );
+
   return (
     <>
       {/* User input is off: the camera only moves through focus changes, and the page keeps its scroll. */}
@@ -175,9 +183,19 @@ function System({ assets, groups, focus, onSelect, reducedMotion }: SceneProps) 
           <BodyMaterial url={assets.earth} color={colors.earth} />
         </Body>
       </group>
+      {/* Earth's title, in the overview only: zoomed in, its equator sits on the frame's bottom edge. */}
+      {focus === null && assets.ringFont && (
+        <EquatorRing
+          labels={earthRing}
+          radius={EARTH_RING_RADIUS}
+          font={assets.ringFont}
+          color={colors.ring}
+          reducedMotion={reducedMotion}
+        />
+      )}
 
       {groups.map((group, i) => {
-        const orbit = orbits[i];
+        const orbit = ORBITS[i];
         if (!orbit) return null;
         const focused = focus?.kind === "moon" && focus.slug === group.slug;
         return (
@@ -194,9 +212,11 @@ function System({ assets, groups, focus, onSelect, reducedMotion }: SceneProps) 
             >
               <BodyMaterial url={assets.moons[group.slug]} color={colors.moon} />
             </Body>
-            {focused && assets.ringFont && (
-              <ToolRing
-                tools={group.tools}
+            {/* The group's title ORBITS with it; zoomed in, the ring swaps (and grows back in) to its tools. */}
+            {assets.ringFont && (focus === null || focused) && (
+              <EquatorRing
+                key={focused ? "tools" : "title"}
+                labels={focused ? group.tools : (moonTitles[i] ?? [])}
                 radius={RING_RADIUS}
                 font={assets.ringFont}
                 color={colors.ring}
